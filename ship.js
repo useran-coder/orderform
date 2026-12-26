@@ -36,7 +36,11 @@ const SHIP={
     const ot=Object.entries(OA).sort((a,b)=>b[1]-a[1])[0],os=Object.values(OA).reduce((a,b)=>a+b,0);if(ot&&ot[1]>=5&&ot[1]>=os*.7&&+ot[0]>0)cu.oa=ot[0];if(on&&end*2<on)cu.on='1';
     if(SHIP.dbg)console.log(OA,on,end);return{items,cust:cu,n:[HB.length,FR.length,E.length],cut:Math.max(0,cut)}},
   /* 품명 추가 : 단가표 만들기와 같은 출고 자료의 품명 전체. k = 이 업체. 상하보강·이너프레임은 규격화 확정으로만 들어오므로 뺌 */
-  names(S,k){const M=new Map();S.A.forEach(r=>{const n=String(r.name||'').trim(),s=String(r.spec||'').replace(/\s+/g,' ').trim();if(!n||!s||!String(r.code||'').trim()||n==='상하보강'||n==='이너프레임'||SHIP.bad.test(n+' '+s))return;let g=M.get(n);if(!g)M.set(n,g={n,cnt:0,my:0,last:'',first:r.d,Z:new Set(),C:new Set(),R:[]});g.cnt++;g.C.add(SHIP.nk(r.cust));if(r.d<g.first)g.first=r.d;g.Z.add(s);g.R.push(r);if(SHIP.nk(r.cust)===k)g.my++;if(r.d>g.last)g.last=r.d});return[...M.values()].map(g=>({...g,sp:g.Z.size,cu:g.C.size})).sort((a,b)=>b.cnt-a.cnt)},
+  names(S,k){const M=new Map(),G=new Map();
+    /* 규격 목록(make)과 같은 기준 : 샘플·재작업 줄과, 치수가 정해지지 않은 «비규격»은 세지 않음 */
+    S.A.forEach(r=>{const n=String(r.name||'').trim(),s=String(r.spec||'').replace(/\s+/g,' ').trim(),c=String(r.code||'').trim();if(!n||!s||!c||n==='상하보강'||n==='이너프레임'||SHIP.bad.test(n+' '+s)||/샘플|반품|재작업|지급자재/.test((r.bigo||'')+s))return;const i=c+'|'+s,g=G.get(i);if(g)g.R.push(r);else G.set(i,{n,s,R:[r]})});
+    G.forEach(({n,s,R})=>{if(/비규격/.test(n+s)&&R.filter(r=>/\[\d{2,4}\]/.test(r.bigo||'')).length<R.length*.5)return;let g=M.get(n);if(!g)M.set(n,g={n,sp:0,cnt:0,my:0,last:'',first:R[0].d,C:new Set(),R:[]});g.sp++;R.forEach(r=>{const c=SHIP.nk(r.cust);g.cnt++;g.C.add(c);g.R.push(r);if(c===k)g.my++;if(r.d<g.first)g.first=r.d;if(r.d>g.last)g.last=r.d})});
+    return[...M.values()].map(g=>({...g,cu:g.C.size})).sort((a,b)=>b.cnt-a.cnt)},
   /* 그 품명의 규격 : 이 업체가 산 규격은 이 업체가 쓰던 옵션·길이로, 나머지는 전체 출고로 만듦. my 이 업체 출고, cu 산 업체 수 */
   specs(g,k,PK){const id=x=>x.c+'|'+x.s,T=new Map();g.R.forEach(r=>{const i=String(r.code).trim()+'|'+String(r.spec).replace(/\s+/g,' ').trim(),t=T.get(i)||{cnt:0,my:0,C:new Set(),last:''};t.cnt++;const c=SHIP.nk(r.cust);t.C.add(c);if(c===k)t.my++;if(r.d>t.last)t.last=r.d;T.set(i,t)});
     const mine=new Map(SHIP.make(g.R,k,PK,1).items.map(x=>[id(x),x]));return SHIP.make(g.R,null,PK,1).items.map(x=>{const t=T.get(id(x));return{x:mine.get(id(x))||x,cnt:t.cnt,my:t.my,cu:t.C.size,last:t.last}}).sort((a,b)=>b.my-a.my||b.cnt-a.cnt)}};
