@@ -29,11 +29,11 @@ const SHIP={
       P.forEach(p=>{if(p.len)pop.set(p.len,(pop.get(p.len)||0)+1);O.set(p.opt,(O.get(p.opt)||0)+1)});
       if(half(P.filter(p=>p.len).length,N)){const A=[...pop.keys()].sort((a,b)=>a-b);x.len=hb?[Math.min(300,A[0]),Math.max(1700,A.at(-1))]:fr?[Math.min(400,A[0]),Math.max(3000,A.at(-1))]:[Math.min(50,A[0]),Math.max(6000,A.at(-1))];const p=[...pop].filter(e=>e[1]>1).sort((a,b)=>b[1]-a[1]||a[0]-b[0]).slice(0,8).map(e=>e[0]).sort((a,b)=>a-b);if(p.length)x.pop=p}
       const o=[...O].filter(e=>e[0]===''||e[1]>1||N<4).sort((a,b)=>b[1]-a[1]).slice(0,40).map(e=>e[0]);x.o=o.length===1&&!o[0]?[]:o.sort((a,b)=>a?b?a.localeCompare(b,'ko',{numeric:true}):1:-1);
-      if(fr){if(P.filter(p=>p.us).length*4>=N&&x.len)x.up=1;P.forEach(p=>{if(p.us)ks[p.us]=(ks[p.us]||0)+1;if(p.ota&&p.ou&&p.len){const v=p.len-p.ou;OA[v]=(OA[v]||0)+1}if(p.ota){on++;end+=p.end}});if(P.filter(p=>p.dir).length*5>=N){x.dir=1;x.dn=['좌','우']}if(P.filter(p=>p.ota).length>1)x.ota=1}
+      if(fr){if(P.filter(p=>p.us).length*4>=N&&x.len)x.up=1;P.forEach(p=>{if(p.us)ks[p.us]=(ks[p.us]||0)+1;if(p.ota&&p.ou&&p.len&&!p.end){const v=Math.max(p.len,2000)-p.ou;OA[v]=(OA[v]||0)+1}if(p.ota){on++;end+=p.end}});if(P.filter(p=>p.dir).length*5>=N){x.dir=1;x.dn=['좌','우']}if(P.filter(p=>p.ota).length>1)x.ota=1}
       if(!x.len){const p=PK&&PK[g.c];if(p&&+p[0]>0){x.pk=+p[0];if(p[1])x.u=p[1]}}x.sc=N;(hb?HB:fr?FR:ET).push(x)}
     const by=(a,b)=>b.sc-a.sc||a.s.localeCompare(b.s,'ko'),nc={};ET.forEach(x=>nc[x.n]=(nc[x.n]||0)+x.sc);HB.sort(by);FR.sort(by);ET.sort(by);const cut=ET.length-300;const E=ET.slice(0,300).sort((a,b)=>nc[b.n]-nc[a.n]||a.n.localeCompare(b.n,'ko')||by(a,b)),items=[...HB,...FR,...E];items.forEach(x=>delete x.sc);
     const kt=Object.entries(ks).sort((a,b)=>b[1]-a[1])[0];if(kt&&kt[0]!=='상')cu.ks=kt[0];
-    const ot=Object.entries(OA).sort((a,b)=>b[1]-a[1])[0],os=Object.values(OA).reduce((a,b)=>a+b,0);if(ot&&ot[1]>=5&&ot[1]>=os*.7&&+ot[0]>0)cu.oa=ot[0];if(on&&end*2<on)cu.on='1';
+    const ot=Object.entries(OA).sort((a,b)=>b[1]-a[1])[0],os=Object.values(OA).reduce((a,b)=>a+b,0);if(ot&&ot[1]>=5&&ot[1]>=os*.7&&+ot[0]>0)cu.oa=ot[0];else if(os>=5&&(OA[1805]||0)<os*.5)cu.oa='0';/* 길이로 계산하지 않는 업체 */if(on&&end*2<on)cu.on='1';
     if(SHIP.dbg)console.log(OA,on,end);return{items,cust:cu,n:[HB.length,FR.length,E.length],cut:Math.max(0,cut)}},
   /* 품명 추가 : 단가표 만들기와 같은 출고 자료의 품명 전체. k = 이 업체. 상하보강·이너프레임은 규격화 확정으로만 들어오므로 뺌 */
   names(S,k){const M=new Map(),G=new Map();
